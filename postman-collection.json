@@ -1,0 +1,237 @@
+{
+  "info": {
+    "_postman_id": "9f8e7d6c-5b4a-3210-ffff-abcdef123456",
+    "name": "test-pagination - Products API",
+    "description": "Collection for `/api/products` covering success and failure cases. Update `baseUrl` variable if needed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Get products (defaults)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Get products (page & limit)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?page=2&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [
+            { "key": "page", "value": "2" },
+            { "key": "limit", "value": "20" }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Filter by category (shoes)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?category=shoes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "category", "value": "shoes" } ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Sort by price asc",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?sort=price&order=asc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [
+            { "key": "sort", "value": "price" },
+            { "key": "order", "value": "asc" }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Sort by name desc + category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?category=clothing&sort=name&order=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [
+            { "key": "category", "value": "clothing" },
+            { "key": "sort", "value": "name" },
+            { "key": "order", "value": "desc" }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Edge: large limit (max)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=100",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "limit", "value": "100" } ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Failure: invalid page (0)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error message present', function () { var body = pm.response.json(); pm.expect(body).to.have.property('error'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?page=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "page", "value": "0" } ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Failure: invalid limit (101)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error message mentions limit', function () { var body = pm.response.json(); pm.expect(body.error).to.include('limit'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=101",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "limit", "value": "101" } ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Failure: invalid category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error message mentions category', function () { var body = pm.response.json(); pm.expect(body.error).to.include('category'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?category=invalid-category",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "category", "value": "invalid-category" } ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Failure: invalid sort field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error mentions sort', function () { var body = pm.response.json(); pm.expect(body.error).to.include('sort'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?sort=invalidField",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "sort", "value": "invalidField" } ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Failure: invalid order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error mentions order', function () { var body = pm.response.json(); pm.expect(body.error).to.include('order'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?order=upwards",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","products"],
+          "query": [ { "key": "order", "value": "upwards" } ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001" },
+    { "key": "note", "value": "Ensure MongoDB is running and seeded before running collection" }
+  ]
+}
