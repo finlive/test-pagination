@@ -136,4 +136,8 @@ for (let i = 1; i <= 5000; i++) {
 db = db.getSiblingDB("shop");
 db.products.drop();
 db.products.insertMany(products);
-print("Seed OK - " + products.length + " produits inseres dans shop.products");
+db.products.createIndex({ category: 1 });
+db.products.createIndex({ createdAt: -1 });
+db.products.createIndex({ price: 1 });
+db.products.createIndex({ name: 1 });
+print("Seed OK - " + products.length + " produits inseres avec index dans shop.products");
