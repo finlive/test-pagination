@@ -1,62 +1,83 @@
-# Cahier des charges — Test technique
+# Test Technique — Catalogue Paginé
 
-## 1. Contexte
+Ce projet est une solution e-commerce complète (Frontend, Backend, Base de données) mettant en œuvre une pagination côté serveur, des filtres et des tris performants.
 
-L’entreprise est une **plateforme e‑commerce** (mode, accessoires, etc.) avec un **gros catalogue**. Aujourd’hui, le site charge **tout le catalogue d’un coup** : temps de chargement élevé, charge inutile côté navigateur et risque de mauvaise expérience utilisateur.
+## 🚀 Installation et Démarrage
 
-**Objectif du test :** concevoir une solution **paginée côté serveur**, avec **filtres** et **tris**, une gestion des erreurs, et une stack imposée.
+Le projet est entièrement containerisé avec Docker.
 
----
+### Prérequis
+- Docker et Docker Compose
+- `make` (optionnel, mais recommandé)
 
-## 2. Problème à résoudre
-
-
-| Axes                        | Description                                                                                                       |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Performance**             | Ne plus renvoyer ni afficher l’intégralité des articles en une seule requête / un seul rendu.                     |
-| **Fonctionnalité**          | Permettre la navigation dans le catalogue (pagination **ou** scroll infini **ou** équivalent — libre choix d’UX). |
-| **Recherche / exploration** | **Filtrer** (ex. par catégorie) et **trier** (ex. prix croissant / décroissant).                                  |
-| **Fiabilité**               | Pas de crash en cas de paramètres invalides, réseau instable ou réponse vide.                                     |
-
-
----
-
-## 3. Périmètre fonctionnel
-
-
-| Exigence       | Détail                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pagination** | Stratégie au choix (pages numérotées, « charger plus », scroll infini…) **à condition** que les données soient chargées **par blocs** depuis le backend. |
-| **Filtres**    | Au minimum un filtre pertinent sur le catalogue (ex. catégorie) ; possibilité d’en ajouter d’autres si le temps le permet.                               |
-| **Tris**       | Au minimum un tri sur un champ numérique ou textuel (ex. **prix** asc / desc).                                                                           |
-
+### Lancer le projet
+Pour démarrer l'ensemble des services (Frontend, Backend, MongoDB) :
+```bash
+make up
+# Ou via docker-compose :
+docker compose up -d
+```
+L'application sera accessible sur :
+- **Frontend :** [http://localhost:5173](http://localhost:5173)
+- **Backend API :** [http://localhost:3001](http://localhost:3001)
 
 ---
 
-## 4. Contraintes techniques (obligatoires)
+## 📖 Documentation de l'API
 
+L'API expose un endpoint principal pour récupérer les produits de manière performante.
 
-| Couche              | Technologie                             |
-| ------------------- | --------------------------------------- |
-| **Frontend**        | **React** (JavaScript ou TypeScript)    |
-| **Backend**         | **Node.js** avec **Express** (JS ou TS) |
-| **Base de données** | **MongoDB** — **sans Mongoose**         |
+### `GET /api/products`
 
+Retourne une liste paginée d'articles avec les métadonnées de pagination.
 
-Le reste (outillage, structure des dossiers, librairies UI) est laissé au candidat, dans la mesure où les exigences ci-dessus sont respectées.
+| Paramètre  | Type     | Description | Défaut | Valeurs possibles |
+| :--------- | :------- | :---------- | :----- | :---------------- |
+| `page`     | `number` | Numéro de la page à récupérer | `1` | `1...N` |
+| `limit`    | `number` | Nombre d'articles par page | `10` | `1` à `100` |
+| `search`   | `string` | Recherche textuelle dans le nom (insensible à la casse) | - | - |
+| `category` | `string` | Filtrer par catégorie | - | `shoes`, `clothing`, `accessories`, `bags` |
+| `sort`     | `string` | Champ utilisé pour le tri | `createdAt` | `createdAt`, `price`, `name` |
+| `order`    | `string` | Sens du tri | `desc` | `asc`, `desc` |
+
+**Exemple de réponse :**
+```json
+{
+  "data": [...],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 5000,
+    "totalPages": 500,
+    "hasNext": true,
+    "hasPrev": false
+  }
+}
+```
 
 ---
 
-## 5. Livrables attendus
+## 🛠️ Guide des Outils (Makefile)
 
-- API REST (ou équivalent **documenté**) exposant une **liste d’articles paginée**, avec paramètres documentés : `page`, `limit`, filtres, etc..
-- Frontend connecté à cette API, avec l’UX de pagination / chargement choisie.
-- Gestion des cas limites : valeurs de pagination invalides, liste vide, erreur serveur, etc...
+Un `Makefile` est disponible à la racine pour simplifier les tâches courantes de développement :
+
+### Tests et Qualité
+- `make test` : Exécute l'intégralité des tests unitaires (Frontend & Backend).
+- `make cy-run` : Lance les tests End-to-End avec Cypress.
+- `make lint` : Vérifie la qualité du code (ESLint).
+- `make type-check` : Vérifie la cohérence du typage TypeScript.
+
+### Maintenance et Logs
+- `make logs` : Affiche les logs de tous les services en temps réel.
+- `make ps` : Affiche l'état des containers.
+- `make reset` : Réinitialise complètement le projet (suppression des volumes et reconstruction).
+
+### Audits de Performance
+- `make lighthouse-prod` : Génère un rapport Lighthouse sur un build de production pour valider les performances.
 
 ---
 
-## 6. Hors périmètre / libertés
-
-- **Design graphique :** libre (sobriété suffisante pour un test).
-- **Modalité d’interaction** (boutons vs scroll infini, etc.) : libre, tant que le chargement reste **incrémental côté serveur**.
-
+## 🏗️ Architecture Technique
+- **Frontend :** React 19, TypeScript, Tailwind CSS, Vitest.
+- **Backend :** Node.js, Express 5, MongoDB (Pilote natif), Vitest.
+- **Base de données :** MongoDB 7 (Seed de 5000 produits inclus).
